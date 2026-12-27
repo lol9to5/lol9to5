@@ -33,3 +33,7 @@ The source is suitable for GitHub version control. GitHub Pages cannot run the s
 ## Integration status
 
 Plan approvals, release reviews, and takedowns are manual. No payment processor or Labelcaster connection is included. The homepage chart is illustrative. Pre-save links and contract tools are planned.
+
+## Request limits
+
+Each signed-in account can make 60 write requests per minute and upload up to 2 GiB per UTC day. Attempts count toward these limits. Files are limited to 10 MiB for art and 90 MiB for audio.
