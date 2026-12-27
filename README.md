@@ -37,3 +37,11 @@ Plan approvals, release reviews, and takedowns are manual. No payment processor 
 ## Request limits
 
 Each signed-in account can make 60 write requests per minute and upload up to 2 GiB per UTC day. Attempts count toward these limits. Files are limited to 10 MiB for art and 90 MiB for audio.
+
+## GitHub Pages preview
+
+The `docs/` directory is a standalone preview with sample releases and a royalty calculator. To regenerate it after changing the design, run `node preview/build.mjs` after installing dependencies and commit the generated files with the changes. For GitHub Pages, choose **Deploy from a branch**, **main**, **/docs**. Once enabled, Pages publishes changes to that folder. No sign-in, uploads, payments, or live API requests run in the preview.
+
+## Production domain
+
+For the full application, connect the domain to a host that runs the Worker with the bindings and identity gateway described above. For automatic deployment, configure a build integration with that host for the main branch. Keep any credentials in the host's secret store. Registration of the domain alone does not deploy the application.
