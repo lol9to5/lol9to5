@@ -1,47 +1,54 @@
-# 9to5 Music
+# Record label website
 
-The animated 9to5 music distribution website and private artist workspace. Includes pricing, release drafts and uploads, artist and label rosters, member management, a release review queue and support conversations.
+Plain Node.js (22.5 or newer) with its built-in SQLite, plus [Lenis](https://github.com/darkroomengineering/lenis)
+for smooth scrolling, [GSAP](https://gsap.com) for animations
+and [busboy](https://github.com/mscdex/busboy) for uploads.
 
-## Development
-
-Use Node 24 and npm. From the root of the repository, run these commands to install dependencies, check the login and dashboard workflows, and build the app.
-
-```sh
-npm ci
-node tests/login.cjs
-node tests/workflows.cjs
-npm run build
+```bash
+npm install     # once
+npm run admin   # create your admin login
+npm start       # http://localhost:3000
+npm test
 ```
 
-Initialize a fresh local D1 database once, then start the development server.
+`npm run seed` makes demo accounts in an empty database (local testing only).
 
-```sh
-for migration in drizzle/*.sql; do
-  node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file "$migration" || exit 1
-done
-npm run dev
-```
+## Hero video
 
-Use the loopback address printed by the development server. Local development uses the starter's simulated account. Tests run with fictional identities and isolated storage.
+Save a video as `public/hero.mp4` and it replaces the big logo at the top of the home page.
+Keep it short, silent and small (under about 8 MB) so the page loads quickly.
 
-## Hosting
+## Settings
 
-The production build is a Vinext Worker. It needs D1 (DB), R2 (BUCKET), a trusted ChatGPT Sites sign-in gateway and the ADMIN_EMAIL environment secret. The hosting project ID, credentials, user files, and production records are deliberately excluded. Configure a deployment target separately. Do not expose the Worker directly to the internet without an authentication gateway that verifies identity and replaces any client-supplied identity headers.
+- Site name: `SITE_NAME` environment variable, or edit `config.js`.
+- Prices, limits, royalty rates: `config.js`.
+- `NODE_ENV=production` turns on secure (HTTPS-only) cookies. `PORT`, `HOST`, `DATA_DIR` are also supported.
 
-The source is suitable for GitHub version control. GitHub Pages cannot run the server routes. A GitHub push does not update the existing live deployment.
+Everything saved (database, cover art, audio) lives in `data/`. Back it up.
 
-## Integration status
+## How billing works today
 
-Plan approvals, release reviews, and takedowns are manual. No payment processor or Labelcaster connection is included. The homepage chart is illustrative. Pre-save links and contract tools are planned.
+Users request a plan; you collect payment yourself and press **Payment received** on their admin page.
+Press it again each month. A missed renewal ends the plan after 7 days.
+When an Artist plan ends, its songs are queued as `takedown_pending` for you to remove.
 
-## Request limits
+## Putting it online (Render)
 
-Each signed-in account can make 60 write requests per minute and upload up to 2 GiB per UTC day. Attempts count toward these limits. Files are limited to 10 MiB for art and 90 MiB for audio.
+1. Push this folder to a private GitHub repository.
+2. On render.com choose **New > Blueprint** and pick that repository. `render.yaml` does the setup.
+3. When it is live, open the service's **Shell** tab and run `npm run admin` to create your login.
+4. Add your domain under **Settings > Custom Domains**.
 
-## GitHub Pages preview
+The hosted site starts with an empty database, so the local demo accounts are not copied.
 
-The `docs/` directory is a standalone preview with sample releases and a royalty calculator. To regenerate it after changing the design, run `node preview/build.mjs` after installing dependencies and commit the generated files with the changes. For GitHub Pages, choose **Deploy from a branch**, **main**, **/docs**. Once enabled, Pages publishes changes to that folder. No sign-in, uploads, payments, or live API requests run in the preview.
+## Still missing
 
-## Production domain
+- Card payments (for example Stripe) in place of the manual button.
+- Email: password reset, and replies to visitors who aren't logged in.
+- Terms of service and a privacy policy.
+- Automatic backups of the `/var/data` disk beyond what the host provides.
 
-For the full application, connect the domain to a host that runs the Worker with the bindings and identity gateway described above. For automatic deployment, configure a build integration with that host for the main branch. Keep any credentials in the host's secret store. Registration of the domain alone does not deploy the application.
+## LabelCaster (later)
+
+Plan rules are in `lib/billing.js`, separate from the web pages. An API for LabelCaster would go in
+`routes/api.js`: list releases by status, and update a status.
